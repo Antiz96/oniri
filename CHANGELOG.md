@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.3.11](https://github.com/Antiz96/oniri/releases/tag/v1.3.11) - 2026-11-29
+
+### Miscellaneous
+
+- *(cli)* General refactoring ([#146](https://github.com/Antiz96/oniri/pull/146)) - ([8a8b2dc](https://github.com/Antiz96/oniri/commit/8a8b2dcfcb9ec5f32bc00df6b58783322167c8f7)) by @Antiz96
+- *(deps)* Update Rust crate clap to 4.6.10 ([#145](https://github.com/Antiz96/oniri/pull/145)) - ([a30083d](https://github.com/Antiz96/oniri/commit/a30083da4763f790732d90d4c8aca03f0e2fac0c)) by @renovate[bot]
+- *(deps)* Update Rust crate anyhow to 1.0.105 ([#144](https://github.com/Antiz96/oniri/pull/144)) - ([51859ab](https://github.com/Antiz96/oniri/commit/51859ab7aaddfe1c94456e3484886c591e1d21d9)) by @renovate[bot]
+- *(deps)* Lock file maintenance ([#143](https://github.com/Antiz96/oniri/pull/143)) - ([3e32141](https://github.com/Antiz96/oniri/commit/3e321418353e062e5b6e1ca20a498dae59a2223e)) by @renovate[bot]
+- *(deps)* Update Rust crate env_logger to 0.11.12 ([#142](https://github.com/Antiz96/oniri/pull/142)) - ([d4091f1](https://github.com/Antiz96/oniri/commit/d4091f1733c4fdaf6995bebe66c22849ad8b1245)) by @renovate[bot]
+- *(deps)* Update Rust crate clap to 4.6.9 ([#141](https://github.com/Antiz96/oniri/pull/141)) - ([3aa0b35](https://github.com/Antiz96/oniri/commit/3aa0b358fb63f0d3189e35ffdc31164c86d82c1b)) by @renovate[bot]
+- *(deps)* Update Rust crate clap to 4.6.8 ([#140](https://github.com/Antiz96/oniri/pull/140)) - ([649e3a7](https://github.com/Antiz96/oniri/commit/649e3a7eac073d9e64a1a300a00542036f5ef0fa)) by @renovate[bot]
+- *(deps)* Lock file maintenance ([#139](https://github.com/Antiz96/oniri/pull/139)) - ([b8b21b7](https://github.com/Antiz96/oniri/commit/b8b21b755f04788bc1887661548660d17d43605f)) by @renovate[bot]
+- *(deps)* Update Rust crate log to 0.4.35 ([#138](https://github.com/Antiz96/oniri/pull/138)) - ([f10a2c7](https://github.com/Antiz96/oniri/commit/f10a2c7dd9017945f191ff23363daf0c136d33d5)) by @renovate[bot]
+
 ## [v1.3.10](https://github.com/Antiz96/oniri/releases/tag/v1.3.10) - 2026-10-25
 
 ### Fixes
