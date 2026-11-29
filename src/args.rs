@@ -15,10 +15,7 @@ use std::io;
     about = "A tool that automatically maximizes the only window of a niri workspace.",
     long_about = "A tool that automatically maximizes the only window of a niri workspace (with optional tiling layout mode).
 
-Start oniri from your niri config:
-`spawn-at-startup \"oniri\"`
-or
-`spawn-sh-at-startup \"oniri <options>\"`",
+Start oniri from your niri config: `spawn-at-startup \"oniri\"` or `spawn-sh-at-startup \"oniri <options>\"`.",
     after_help = "For more information, see the oniri(1) man page.",
     help_template = "{about}
 
