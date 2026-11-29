@@ -2,6 +2,7 @@
 
 ## Required dependencies
 
+- `cargo-edit`
 - `git-cliff`
 - `github-cli`
 - `repro-env`

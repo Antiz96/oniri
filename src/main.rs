@@ -4,64 +4,37 @@
 //! whether it's the first one opened or the last remaining ones after all the other windows got closed,
 //! and maximize it if so.
 
-use clap::Parser;
+use clap::{CommandFactory, Parser};
 use log::{debug, error, info};
 use niri_ipc::{Event, state::EventStreamState, state::EventStreamStatePart};
 use std::collections::HashMap;
 use std::process;
 
-mod help;
+mod args;
 mod lockfile;
 mod outputs_map; // https://github.com/Antiz96/oniri/issues/3
 mod reclaim_space;
 mod size_compare; // https://github.com/Antiz96/oniri/issues/3
 mod socket_connections;
-mod version;
 mod window;
 mod windows_map;
 
-// Arguments definition
-#[derive(Parser)]
-#[command(disable_help_flag = true, disable_version_flag = true)]
-struct Args {
-    #[arg(short = 'F', long)]
-    first_only: bool,
-
-    #[arg(short = 'T', long)]
-    tiling_layout: bool,
-
-    #[arg(short = 'E', long)]
-    edges_maximizing: bool,
-
-    #[arg(short = 'R', long)]
-    reclaim_space: bool,
-
-    #[arg(short = 'H', long, default_value_t = 150)]
-    height_tolerance: i32,
-
-    #[arg(short = 'W', long, default_value_t = 150)]
-    width_tolerance: i32,
-
-    #[arg(short = 'h', long)]
-    help: bool,
-
-    #[arg(short = 'V', long)]
-    version: bool,
-}
-
 fn main() {
     // Parse arguments
-    let args = Args::parse();
+    let args = args::Args::parse();
 
-    // Show help message if the -h / --help arg is passed
-    if args.help {
-        help::show_help();
+    // Generate shell completions if the `completion` subcommand is passed
+    if let Some(args::Commands::Completion { shell }) = args.command {
+        args::print_completions(shell, &mut args::Args::command());
         return;
     }
 
-    // Show name and version if the -V / --version arg is passed
-    if args.version {
-        version::show_version();
+    // Generate the man page if the `manual` subcommand is passed
+    if let Some(args::Commands::Manual) = args.command {
+        args::print_manual().unwrap_or_else(|error| {
+            eprintln!("Error: {error:?}");
+            process::exit(99);
+        });
         return;
     }
 
@@ -73,7 +46,7 @@ fn main() {
     // or if there was an issue creating or acquiring the lockfile (e.g. permission issue)
     let _lockfile = lockfile::acquire_lockfile().unwrap_or_else(|error| {
         error!("{error:?}");
-        process::exit(1);
+        process::exit(3);
     });
 
     // Run in "first-only" mode if the -F / --first-only arg is passed
@@ -112,7 +85,7 @@ fn main() {
     let (event_socket, mut action_socket) = socket_connections::init_socket_connections()
         .unwrap_or_else(|error| {
             error!("{error:?}");
-            process::exit(2);
+            process::exit(4);
         });
 
     // Gather state and create an outputs map
@@ -120,14 +93,14 @@ fn main() {
     let mut state = EventStreamState::default();
     let outputs = outputs_map::init_outputs_map(&mut action_socket).unwrap_or_else(|error| {
         error!("{error:?}");
-        process::exit(3);
+        process::exit(7);
     });
 
     // Create a workspace/window(s) map and initialize it
     let mut workspace_windows =
         windows_map::init_windows_map(&mut action_socket).unwrap_or_else(|error| {
             error!("{error:?}");
-            process::exit(4);
+            process::exit(5);
         });
 
     // Track windows that have moved workspaces until their tile size is properly recalculated
@@ -143,7 +116,7 @@ fn main() {
     // Loop over events
     while let Ok(event) = read_event().inspect_err(|error| {
         error!("Failed to read Niri IPC event: {error:?}");
-        process::exit(5);
+        process::exit(6);
     }) {
         // Update state
         // This can be dropped once https://github.com/Antiz96/oniri/issues/3 is resolved

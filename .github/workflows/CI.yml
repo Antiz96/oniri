@@ -20,9 +20,6 @@ jobs:
       - name: Run mdl
         run: mdl --style .github/workflows/mdl_style.rb .
 
-      - name: Run scdoc
-        run: scdoc < doc/man/oniri.1.scd > doc/man/oniri.1
-
       - name: Run shellcheck
         run: find . -name '*.sh' -exec shellcheck --color=always {} +
 
@@ -37,6 +34,12 @@ jobs:
 
       - name: Run cargo build
         run: cargo build --release
+
+      - name: Generate shell completions
+        run: cargo run -- completion bash && cargo run -- completion zsh && cargo run -- completion fish
+
+      - name: Generate man page
+        run: cargo run -- manual
 
       - name: Cleanup
         run: rm -rvf doc/man/oniri.1 target/ ~/.cargo
