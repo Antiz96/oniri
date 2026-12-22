@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.3.12](https://github.com/Antiz96/oniri/releases/tag/v1.3.12) - 2026-12-22
+
+### Fixes
+
+- Honor tiling layout and reclaim space mode when a window is moved ([#150](https://github.com/Antiz96/oniri/pull/150)) - ([d86b0e9](https://github.com/Antiz96/oniri/commit/d86b0e98d0556eb2c0953cb9b700ba5451500243)) by @Antiz96
+
+### Miscellaneous
+
+- *(deps)* Lock file maintenance ([#148](https://github.com/Antiz96/oniri/pull/148)) - ([ff4c73d](https://github.com/Antiz96/oniri/commit/ff4c73daea70e8a3e6062fb110ff78c5a72d5902)) by @renovate[bot]
+- *(deps)* Update Rust crate env_logger to 0.11.13 ([#147](https://github.com/Antiz96/oniri/pull/147)) - ([51aeadf](https://github.com/Antiz96/oniri/commit/51aeadfc5440efe40b0acd76a25745b29e612bcc)) by @renovate[bot]
+
 ## [v1.3.11](https://github.com/Antiz96/oniri/releases/tag/v1.3.11) - 2026-11-29
 
 ### Miscellaneous
