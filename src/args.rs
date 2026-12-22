@@ -44,7 +44,7 @@ pub struct Args {
     #[arg(
         short = 'R',
         long,
-        help = "Reclaim empty screen space left by closed windows"
+        help = "Reclaim empty screen space left by closed or moved windows"
     )]
     pub reclaim_space: bool,
 
