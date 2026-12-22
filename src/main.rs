@@ -7,7 +7,6 @@
 use clap::{CommandFactory, Parser};
 use log::{debug, error, info};
 use niri_ipc::{Event, state::EventStreamState, state::EventStreamStatePart};
-use std::collections::HashMap;
 use std::process;
 
 mod args;
@@ -103,13 +102,6 @@ fn main() {
             process::exit(5);
         });
 
-    // Track windows that have moved workspaces until their tile size is properly recalculated
-    // in the "WindowLayoutsChanged" event
-    // This avoids comparing a window's old layout size against its new workspace output's resolution
-    // See https://github.com/Antiz96/oniri/issues/79 for details
-    // This can be dropped once https://github.com/Antiz96/oniri/issues/3 is resolved
-    let mut moved_windows_map = HashMap::<u64, u64>::new();
-
     // Read events gathered from the IPC socket
     let mut read_event = event_socket.read_events();
 
@@ -118,6 +110,20 @@ fn main() {
         error!("Failed to read Niri IPC event: {error:?}");
         process::exit(6);
     }) {
+        // Check whether a previously tracked window was maximized before being moved
+        // This is used by the tiling layout to determine if the moved window should be unmaximized
+        // when entering a workspace containing another window
+        // This can be dropped once https://github.com/Antiz96/niri/issues/3 is resolved
+        let moved_window_was_maximized = if let Event::WindowOpenedOrChanged { window } = &event {
+            let was_tracked = workspace_windows
+                .values()
+                .any(|windows| windows.contains(&window.id));
+
+            was_tracked && size_compare::is_maximized(&state, &outputs, window.id, tol_h, tol_w)
+        } else {
+            false
+        };
+
         // Update state
         // This can be dropped once https://github.com/Antiz96/oniri/issues/3 is resolved
         state.apply(event.clone());
@@ -214,9 +220,14 @@ fn main() {
                         }
                     }
 
-                    // If running in tiling layout mode, un-maximize the first window when a second one is opened
-                    2 if tiling_layout => {
+                    // If running in tiling layout mode, un-maximize the first window when a second
+                    // one is opened or added to the workspace
+                    // Also, un-maximize a moved window if it was maximized before being moved to a workspace
+                    // that already contains windows
+                    2.. if tiling_layout => {
+                        // Un-maximize the first window
                         let first_window = windows[0];
+
                         if size_compare::is_maximized(&state, &outputs, first_window, tol_h, tol_w)
                         {
                             window::maximize_window(
@@ -228,6 +239,30 @@ fn main() {
                             .unwrap_or_else(|error| {
                                 error!("{error:?}");
                             });
+                        }
+
+                        // Un-maximize a window moved to a different workspace if it was maximized before the move
+                        // and the destination workspace already contains windows
+                        if previous_ws.is_some() && moved_window_was_maximized {
+                            window::maximize_window(
+                                &mut action_socket,
+                                &state,
+                                id,
+                                edges_maximizing,
+                            )
+                            .unwrap_or_else(|error| {
+                                error!("{error:?}");
+                            });
+                        }
+
+                        // If running in "reclaim space" mode, wait for Niri to settle the workspace layout
+                        // before reclaiming space
+                        // This is hacky but avoids a fair amount of additional and complex logic
+                        if reclaim_space && previous_ws.is_some() {
+                            std::thread::sleep(std::time::Duration::from_millis(50));
+
+                            reclaim_space::nudge_focus(&mut action_socket)
+                                .unwrap_or_else(|error| error!("{error:?}"));
                         }
                     }
                     _ => {}
@@ -250,59 +285,6 @@ fn main() {
                                 &mut action_socket,
                                 &state,
                                 remaining,
-                                edges_maximizing,
-                            )
-                            .unwrap_or_else(|error| {
-                                error!("{error:?}");
-                            });
-                        }
-                    }
-
-                    // Track windows that have moved workspaces until their tile size is properly recalculated
-                    // in the "WindowLayoutsChanged" event
-                    // This avoids comparing a window's old layout size against its new workspace output's resolution
-                    // See https://github.com/Antiz96/oniri/issues/79 for details
-                    // This can be dropped once https://github.com/Antiz96/oniri/issues/3 is resolved
-                    moved_windows_map.insert(id, old_ws);
-                }
-            }
-
-            Event::WindowLayoutsChanged { changes } => {
-                for (id, _) in changes {
-                    if let Some(old_ws) = moved_windows_map.remove(&id) {
-                        // Retrieve updated window and workspace state
-                        let Some(window) = state.windows.windows.get(&id) else {
-                            continue;
-                        };
-
-                        let Some(ws) = window.workspace_id else {
-                            continue;
-                        };
-
-                        let Some(windows) = workspace_windows.get(&ws) else {
-                            continue;
-                        };
-
-                        // In tiling layout mode, un-maximize the current window
-                        // if it was previously the only window of its workspace but now isn't
-                        if tiling_layout
-                            && windows.len() > 1
-                            && let Some(&last_window) = windows.last()
-                            && workspace_windows
-                                .get(&old_ws)
-                                .is_none_or(|old_windows| old_windows.is_empty())
-                            && size_compare::is_maximized(
-                                &state,
-                                &outputs,
-                                last_window,
-                                tol_h,
-                                tol_w,
-                            )
-                        {
-                            window::maximize_window(
-                                &mut action_socket,
-                                &state,
-                                last_window,
                                 edges_maximizing,
                             )
                             .unwrap_or_else(|error| {
