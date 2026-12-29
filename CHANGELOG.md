@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.3.13](https://github.com/Antiz96/oniri/releases/tag/v1.3.13) - 2026-12-29
+
+### Miscellaneous
+
+- *(deps)* Update niri-ipc crate to 26.12.0 ([#152](https://github.com/Antiz96/oniri/pull/152)) - ([5f1bc71](https://github.com/Antiz96/oniri/commit/5f1bc71f0b2e21847f8fd9cdc9b94d29059d8288)) by @Antiz96
+
 ## [v1.3.12](https://github.com/Antiz96/oniri/releases/tag/v1.3.12) - 2026-12-22
 
 ### Fixes
