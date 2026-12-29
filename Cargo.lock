@@ -315,9 +315,9 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "niri-ipc"
-version = "26.4.0"
+version = "26.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6a4adbddf4037ce047854d36a60b5bf80a7990b8db2f0a0b9ede7534b0bae09a"
+checksum = "4c601c5cf92c1d6a186b8e70061880e2ed14626b3de4dd35f48467662ca3ab67"
 dependencies = [
  "serde",
  "serde_json",

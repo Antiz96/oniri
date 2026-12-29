@@ -101,7 +101,8 @@ As such, it is advised to use a version of `oniri` built with the same version o
 | Oniri version | Niri version |
 | ------------- | ------------ |
 | v1.0.0 to v1.1.0 | v25.11 |
-| v1.1.1 and later | v26.04 |
+| v1.1.1 to v1.3.12 | v26.04 |
+| v1.3.13 and later | v26.12 |
 
 ## Contributing
 
